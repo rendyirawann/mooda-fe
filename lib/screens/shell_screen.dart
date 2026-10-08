@@ -6,6 +6,7 @@ import '../services/auth_service.dart';
 import '../widgets/clay.dart';
 import '../widgets/feedback.dart';
 import 'admin_screens.dart';
+import 'akun_screen.dart';
 import 'beranda_screen.dart';
 import 'kasir_screen.dart';
 import 'laporan_screen.dart';
@@ -71,6 +72,7 @@ class _ShellScreenState extends State<ShellScreen> {
       MenuEntry('Log Aktivitas', LucideIcons.history, const Color(0xFF64748B), () => const AktivitasScreen()),
     ]),
     ('Akun', [
+      MenuEntry('Akun Saya', LucideIcons.circleUserRound, const Color(0xFF5B2EE5), () => const AkunScreen()),
       MenuEntry('Karyawan', LucideIcons.users, const Color(0xFF2563EB), () => const KaryawanScreen()),
       MenuEntry('Langganan', LucideIcons.crown, const Color(0xFFF59E0B), () => const LanggananScreen()),
       MenuEntry('Pengaturan', LucideIcons.settings, const Color(0xFF64748B), () => const PengaturanScreen()),

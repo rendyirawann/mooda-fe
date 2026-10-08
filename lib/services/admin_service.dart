@@ -228,4 +228,33 @@ class AdminService {
     });
     return Map<String, dynamic>.from(r.data['data'] as Map);
   }
+
+  // ---------------- Akun saya ----------------
+  static Future<Map<String, dynamic>> profile() async {
+    final r = await ApiClient.dio.get('/me/profile');
+    return Map<String, dynamic>.from(r.data['data'] as Map);
+  }
+
+  static Future<void> updateProfile(String name, String email, String noWa) =>
+      ApiClient.dio.put('/me/profile', data: {
+        'name': name,
+        'email': email,
+        if (noWa.isNotEmpty) 'no_wa': noWa,
+      });
+
+  static Future<void> changePassword(String current, String next, String confirm) =>
+      ApiClient.dio.post('/me/password', data: {
+        'current_password': current,
+        'new_password': next,
+        'new_password_confirmation': confirm,
+      });
+
+  static Future<Map<String, dynamic>> sessions() async {
+    final r = await ApiClient.dio.get('/me/sessions');
+    return Map<String, dynamic>.from(r.data['data'] as Map);
+  }
+
+  static Future<void> revokeToken(int id) => ApiClient.dio.delete('/me/tokens/$id');
+
+  static Future<void> revokeOtherTokens() => ApiClient.dio.delete('/me/tokens');
 }
