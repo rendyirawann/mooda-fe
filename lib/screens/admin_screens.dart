@@ -5,8 +5,10 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import '../core/format.dart';
 import '../core/theme.dart';
 import '../services/admin_service.dart';
+import '../services/auth_service.dart';
 import '../widgets/clay.dart';
 import '../widgets/clay_dialog.dart';
+import '../widgets/feedback.dart';
 import '../widgets/list_module.dart';
 
 
@@ -398,16 +400,81 @@ class KaryawanScreen extends StatelessWidget {
     );
   }
 
+  /// Blokir (dengan alasan & durasi, sama seperti web) atau buka blokir.
+  Future<void> _toggleBan(BuildContext context, Json u, Future<void> Function() reload) async {
+    final id = '${u['id']}';
+    if (u['banned'] == true) {
+      final yes = await Notify.confirm(
+        context,
+        title: 'Buka blokir ${u['name']}?',
+        message: 'Karyawan bisa login kembali.',
+        confirmLabel: 'Buka blokir',
+        icon: LucideIcons.lockOpen,
+      );
+      if (!yes || !context.mounted) return;
+      await runAction(context, () => AdminService.toggleBan(id),
+          reload: reload, success: 'Blokir dibuka.');
+      return;
+    }
+
+    final reason = TextEditingController();
+    var duration = 'permanent';
+    final ok = await showClayFormDialog(
+      context: context,
+      title: 'Blokir ${u['name']}?',
+      subtitle: 'Karyawan langsung keluar dari web & aplikasi.',
+      confirmLabel: 'Blokir',
+      fields: [
+        TextField(controller: reason, decoration: const InputDecoration(labelText: 'Alasan')),
+        StatefulBuilder(
+          builder: (_, set) => DropdownButtonFormField<String>(
+            initialValue: duration,
+            decoration: const InputDecoration(labelText: 'Durasi'),
+            items: const [
+              DropdownMenuItem(value: '1h', child: Text('1 jam')),
+              DropdownMenuItem(value: '24h', child: Text('24 jam')),
+              DropdownMenuItem(value: '1w', child: Text('1 minggu')),
+              DropdownMenuItem(value: 'permanent', child: Text('Permanen')),
+            ],
+            onChanged: (v) => set(() => duration = v ?? duration),
+          ),
+        ),
+      ],
+    );
+    if (ok != true || !context.mounted) return;
+    await runAction(
+      context,
+      () => AdminService.toggleBan(id, reason: reason.text.trim(), duration: duration),
+      reload: reload,
+      success: 'Karyawan diblokir.',
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
+    // Izin pengguna yang login menentukan tombol mana yang tampil.
+    var perms = <String>{};
+
     return ListModule<Json>(
       title: 'Karyawan',
-      load: AdminService.users,
+      load: () async {
+        final res = await Future.wait([AdminService.users(), AuthService.me()]);
+        perms = ((res[1] as Json)['permissions'] as List? ?? const [])
+            .map((e) => '$e')
+            .toSet();
+        if (((res[1] as Json)['roles'] as List? ?? const []).contains('Superadmin')) {
+          perms.add('*');
+        }
+        return res[0] as List<Json>;
+      },
       onAdd: _add,
       emptyText: 'Belum ada karyawan.',
       itemBuilder: (ctx, u, reload) {
         final banned = u['banned'] == true;
-        final roles = (u['roles'] as List? ?? const []).join(', ');
+        final roleList = (u['roles'] as List? ?? const []).map((e) => '$e').toList();
+        final roles = roleList.join(', ');
+        final isOwner = roleList.contains('owner') || roleList.contains('Superadmin');
+        final canBan = (perms.contains('*') || (perms.contains('user.ban') && !isOwner));
         return ListTileCard(
           icon: banned ? LucideIcons.userX : LucideIcons.userRound,
           color: banned ? MoodaTheme.danger : MoodaTheme.primary,
@@ -416,13 +483,12 @@ class KaryawanScreen extends StatelessWidget {
           trailing: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              RowAction(
-                icon: banned ? LucideIcons.lockOpen : LucideIcons.ban,
-                color: MoodaTheme.warning,
-                onTap: () => runAction(ctx, () => AdminService.toggleBan('${u['id']}'),
-                    reload: reload,
-                    success: banned ? 'Blokir dibuka.' : 'Karyawan diblokir.'),
-              ),
+              if (canBan)
+                RowAction(
+                  icon: banned ? LucideIcons.lockOpen : LucideIcons.ban,
+                  color: MoodaTheme.warning,
+                  onTap: () => _toggleBan(ctx, u, reload),
+                ),
               RowAction(
                 icon: LucideIcons.trash2,
                 color: MoodaTheme.danger,

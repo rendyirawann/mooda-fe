@@ -105,7 +105,12 @@ class AdminService {
         if (phone != null && phone.isNotEmpty) 'phone': phone,
       });
 
-  static Future<void> toggleBan(String id) => ApiClient.dio.post('/users/$id/ban');
+  /// Blokir (kirim alasan & durasi) atau buka blokir (tanpa data) — toggle di server.
+  static Future<void> toggleBan(String id, {String? reason, String? duration}) =>
+      ApiClient.dio.post('/users/$id/ban', data: {
+        if (reason != null && reason.isNotEmpty) 'reason': reason,
+        if (duration != null) 'duration': duration,
+      });
 
   static Future<void> deleteUser(String id) => ApiClient.dio.delete('/users/$id');
 
