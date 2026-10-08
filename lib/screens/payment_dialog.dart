@@ -329,7 +329,7 @@ class _PaymentDialogState extends State<_PaymentDialog> {
       _method == 'qris' || _cashValue >= (_order?.grandTotal ?? double.infinity);
 
   Widget _errorBox() => Container(
-        padding: const EdgeInsets.all(13),
+        padding: const EdgeInsets.all(10),
         decoration: BoxDecoration(
           color: const Color(0xFFFFECEC),
           borderRadius: BorderRadius.circular(MoodaTheme.radiusSm),
@@ -590,7 +590,7 @@ class _PaymentDialogState extends State<_PaymentDialog> {
         if (o.stockWarnings.isNotEmpty) ...[
           const SizedBox(height: 12),
           Container(
-            padding: const EdgeInsets.all(13),
+            padding: const EdgeInsets.all(10),
             decoration: BoxDecoration(
               color: const Color(0xFFFFF7E6),
               borderRadius: BorderRadius.circular(MoodaTheme.radiusSm),

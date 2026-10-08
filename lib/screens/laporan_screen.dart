@@ -6,6 +6,7 @@ import '../core/format.dart';
 import '../core/theme.dart';
 import '../services/fnb_service.dart';
 import '../widgets/clay.dart';
+import 'report_screens.dart';
 import '../widgets/module_scaffold.dart';
 
 /// Laporan penjualan + dashboard HPP. Semua angka datang dari server.
@@ -419,7 +420,13 @@ class _LaporanScreenState extends State<LaporanScreen> {
           for (final r in rows)
             Padding(
               padding: const EdgeInsets.only(bottom: 10),
-              child: Row(
+              child: GestureDetector(
+                behavior: HitTestBehavior.opaque,
+                onTap: r['menu_id'] == null
+                    ? null
+                    : () => showHppBreakdown(context, (r['menu_id'] as num).toInt(), '${r['menu']}',
+                        from: _fmt(_range.from), to: _fmt(_range.to)),
+                child: Row(
                 children: [
                   Expanded(
                     child: Column(
@@ -447,6 +454,7 @@ class _LaporanScreenState extends State<LaporanScreen> {
                         fontWeight: FontWeight.w800, color: MoodaTheme.ink, fontSize: 13.5),
                   ),
                 ],
+              ),
               ),
             ),
         ],

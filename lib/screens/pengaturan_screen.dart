@@ -663,7 +663,7 @@ class _PrinterPickerState extends State<_PrinterPicker> {
       child: ClayTappable(
         onTap: () => widget.onPicked(d),
         radius: MoodaTheme.radius,
-        padding: const EdgeInsets.all(13),
+        padding: const EdgeInsets.all(10),
         child: Row(
           children: [
             Icon(icon, size: 18, color: MoodaTheme.primary),

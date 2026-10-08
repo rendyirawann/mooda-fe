@@ -5,6 +5,7 @@ import '../core/api_client.dart';
 import '../core/theme.dart';
 import '../services/fnb_service.dart';
 import '../widgets/clay.dart';
+import 'master_forms.dart';
 import '../widgets/module_scaffold.dart';
 
 /// Meja + status terisi (dihitung server dari pesanan aktif).
@@ -110,8 +111,8 @@ class _MejaScreenState extends State<MejaScreen> {
         ClayTappable(
           onTap: _addDialog,
           radius: 100,
-          padding: const EdgeInsets.all(13),
-          child: const Icon(LucideIcons.plus, size: 20, color: MoodaTheme.ink),
+          padding: const EdgeInsets.all(10),
+          child: const Icon(LucideIcons.plus, size: 18, color: MoodaTheme.ink),
         ),
       ],
       child: (_loading || _error != null || _tables.isEmpty)
@@ -156,7 +157,8 @@ class _MejaScreenState extends State<MejaScreen> {
                     final busy = t['status'] == 'occupied';
                     final color = busy ? const Color(0xFFF97316) : MoodaTheme.success;
 
-                    return ClayBox(
+                    return ClayTappable(
+                      onTap: () => showTableActions(context, t, _load),
                       padding: const EdgeInsets.all(10),
                       child: Column(
                         mainAxisAlignment: MainAxisAlignment.center,

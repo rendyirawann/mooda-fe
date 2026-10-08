@@ -197,7 +197,7 @@ class _BerandaScreenState extends State<BerandaScreen> {
           ),
           Container(
             width: 52,
-            height: 52,
+            height: 46,
             decoration: BoxDecoration(
               color: Colors.white.withValues(alpha: 0.18),
               borderRadius: BorderRadius.circular(16),

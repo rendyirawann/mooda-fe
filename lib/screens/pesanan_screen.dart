@@ -7,6 +7,7 @@ import '../core/theme.dart';
 import '../services/fnb_service.dart';
 import '../widgets/clay.dart';
 import '../widgets/module_scaffold.dart';
+import '../widgets/safe_sheet.dart';
 import '../widgets/paging.dart';
 
 /// Riwayat pesanan + detail nota.
@@ -91,8 +92,9 @@ class _PesananScreenState extends State<PesananScreen> {
       showModalBottomSheet(
         context: context,
         isScrollControlled: true,
+        useSafeArea: true,
         backgroundColor: Colors.transparent,
-        builder: (_) => _detailSheet(o),
+        builder: (_) => SafeSheet(child: _detailSheet(o)),
       );
     } catch (e) {
       if (!mounted) return;

@@ -157,11 +157,11 @@ class MoodaTheme {
         style: FilledButton.styleFrom(
           backgroundColor: primary,
           foregroundColor: Colors.white,
-          minimumSize: const Size.fromHeight(54),
+          minimumSize: const Size.fromHeight(46),
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(radius)),
           textStyle: const TextStyle(
             fontFamily: fontUi,
-            fontSize: 16,
+            fontSize: 14.5,
             fontWeight: FontWeight.w700,
           ),
         ),
@@ -170,7 +170,7 @@ class MoodaTheme {
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
         fillColor: fieldBg,
-        contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 18),
+        contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
         hintStyle: const TextStyle(color: muted, fontWeight: FontWeight.w400),
         labelStyle: const TextStyle(color: primary, fontWeight: FontWeight.w600, fontSize: 13),
         floatingLabelStyle: const TextStyle(

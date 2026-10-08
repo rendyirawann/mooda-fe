@@ -37,16 +37,16 @@ class ModuleScaffold extends StatelessWidget {
           child: Column(
             children: [
               Padding(
-                padding: const EdgeInsets.fromLTRB(18, 14, 18, 10),
+                padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
                 child: Row(
                   children: [
                     if (showBack) ...[
                       ClayTappable(
                         onTap: () => Navigator.of(context).maybePop(),
                         radius: 100,
-                        padding: const EdgeInsets.all(12),
+                        padding: const EdgeInsets.all(10),
                         child: const Icon(LucideIcons.arrowLeft,
-                            size: 19, color: MoodaTheme.ink),
+                            size: 18, color: MoodaTheme.ink),
                       ),
                       const SizedBox(width: 14),
                     ],
@@ -56,7 +56,7 @@ class ModuleScaffold extends StatelessWidget {
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: const TextStyle(
-                          fontSize: 19,
+                          fontSize: 17,
                           fontWeight: FontWeight.w800,
                           color: MoodaTheme.ink,
                         ),
@@ -68,9 +68,9 @@ class ModuleScaffold extends StatelessWidget {
                       ClayTappable(
                         onTap: onRefresh,
                         radius: 100,
-                        padding: const EdgeInsets.all(13),
+                        padding: const EdgeInsets.all(10),
                         child: const Icon(LucideIcons.refreshCw,
-                            size: 20, color: MoodaTheme.ink),
+                            size: 18, color: MoodaTheme.ink),
                       ),
                     ],
                   ],

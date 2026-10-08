@@ -97,7 +97,7 @@ class _PermissionsScreenState extends State<PermissionsScreen> {
                   ClayTappable(
                     onTap: () => Navigator.of(context).maybePop(),
                     radius: 100,
-                    padding: const EdgeInsets.all(13),
+                    padding: const EdgeInsets.all(10),
                     child: const Icon(LucideIcons.arrowLeft,
                         size: 20, color: MoodaTheme.ink),
                   ),
@@ -121,7 +121,7 @@ class _PermissionsScreenState extends State<PermissionsScreen> {
                   padding: const EdgeInsets.all(16),
                   child: Row(
                     children: [
-                      ClayIconBadge(icon: icon, color: color, size: 46),
+                      ClayIconBadge(icon: icon, color: color, size: 40),
                       const SizedBox(width: 14),
                       Expanded(
                         child: Column(

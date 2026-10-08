@@ -10,6 +10,17 @@ import 'screens/shell_screen.dart';
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
+  // Edge-to-edge (wajib di Android 15+): bilah status & navigasi transparan,
+  // lalu setiap layar memberi jarak lewat SafeArea agar tak ada tombol yang
+  // tertutup tombol back/home/recent.
+  SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
+  SystemChrome.setSystemUIOverlayStyle(const SystemUiOverlayStyle(
+    statusBarColor: Colors.transparent,
+    statusBarIconBrightness: Brightness.dark,
+    systemNavigationBarColor: Colors.transparent,
+    systemNavigationBarIconBrightness: Brightness.dark,
+    systemNavigationBarContrastEnforced: false,
+  ));
   runApp(const MoodaApp());
 }
 
@@ -30,7 +41,17 @@ class MoodaApp extends StatelessWidget {
         GlobalWidgetsLocalizations.delegate,
         GlobalCupertinoLocalizations.delegate,
       ],
-      builder: (context, child) => _OrientationLock(child: child ?? const SizedBox()),
+      builder: (context, child) {
+        // Teks tetap ikut setelan aksesibilitas, tapi dibatasi agar tata letak
+        // tidak pecah di ponsel kecil.
+        final mq = MediaQuery.of(context);
+        return MediaQuery(
+          data: mq.copyWith(
+            textScaler: mq.textScaler.clamp(minScaleFactor: 0.9, maxScaleFactor: 1.15),
+          ),
+          child: _OrientationLock(child: child ?? const SizedBox()),
+        );
+      },
       home: const _Gate(),
     );
   }

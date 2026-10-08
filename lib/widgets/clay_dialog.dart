@@ -146,7 +146,7 @@ Future<bool?> showClayFormDialog({
         builder: (ctx) => ClayButton(
           label: confirmLabel,
           icon: LucideIcons.check,
-          height: 50,
+          height: 46,
           onPressed: () => Navigator.of(ctx).pop(true),
         ),
       ),

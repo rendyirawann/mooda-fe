@@ -184,7 +184,7 @@ class _LoginScreenState extends State<LoginScreen> {
                           ClayBox(
                             radius: MoodaTheme.radiusSm,
                             color: const Color(0xFFFFECEC),
-                            padding: const EdgeInsets.all(13),
+                            padding: const EdgeInsets.all(10),
                             child: Row(
                               children: [
                                 const Icon(LucideIcons.circleAlert,

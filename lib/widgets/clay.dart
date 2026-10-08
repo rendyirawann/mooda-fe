@@ -125,7 +125,7 @@ class ClayButton extends StatelessWidget {
     this.expand = true,
     this.color,
     this.textColor = Colors.white,
-    this.height = 50,
+    this.height = 46,
   });
 
   final String label;
@@ -163,14 +163,14 @@ class ClayButton extends StatelessWidget {
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
                       if (icon != null) ...[
-                        Icon(icon, color: textColor, size: 19),
+                        Icon(icon, color: textColor, size: 17),
                         const SizedBox(width: 10),
                       ],
                       Text(
                         label,
                         style: TextStyle(
                           color: textColor,
-                          fontSize: 16,
+                          fontSize: 14.5,
                           fontWeight: FontWeight.w700,
                         ),
                       ),
@@ -189,7 +189,7 @@ class ClayIconBadge extends StatelessWidget {
     super.key,
     required this.icon,
     required this.color,
-    this.size = 48,
+    this.size = 40,
     this.iconColor,
     this.tinted = true,
   });

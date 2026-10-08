@@ -412,7 +412,7 @@ class _KasirScreenState extends State<KasirScreen> {
         child: ClayBox(
           radius: MoodaTheme.radius,
           color: const Color(0xFFFFF7E6),
-          padding: const EdgeInsets.all(13),
+          padding: const EdgeInsets.all(10),
           child: Row(
             children: [
               const Icon(LucideIcons.cloudOff, size: 18, color: Color(0xFF9A6700)),
@@ -758,7 +758,7 @@ class _KasirScreenState extends State<KasirScreen> {
             ClayButton(
               label: 'Lanjut',
               icon: LucideIcons.arrowRight,
-              height: 50,
+              height: 46,
               onPressed: _cart.isEmpty ? null : _checkout,
             ),
           ],
@@ -1078,7 +1078,7 @@ class _KasirScreenState extends State<KasirScreen> {
                   ClayButton(
                     label: 'Bayar',
                     icon: LucideIcons.check,
-                    height: 50,
+                    height: 46,
                     onPressed: () => Navigator.of(ctx).pop(true),
                   ),
                   const SizedBox(height: 10),

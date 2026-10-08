@@ -5,7 +5,9 @@ import '../core/api_client.dart';
 import '../core/format.dart';
 import '../core/motion.dart';
 import '../core/theme.dart';
+import '../services/admin_service.dart';
 import '../services/fnb_service.dart';
+import '../widgets/list_module.dart';
 import '../widgets/clay.dart';
 import '../widgets/clay_dialog.dart';
 import '../widgets/feedback.dart';
@@ -121,7 +123,7 @@ class _ShiftScreenState extends State<ShiftScreen> {
         child: Column(
           children: [
             const ClayIconBadge(
-                icon: LucideIcons.clock, color: MoodaTheme.primary, size: 58),
+                icon: LucideIcons.clock, color: MoodaTheme.primary, size: 48),
             const SizedBox(height: 16),
             const Text('Belum ada shift terbuka',
                 style: TextStyle(
@@ -217,6 +219,15 @@ class _ShiftScreenState extends State<ShiftScreen> {
                   ),
         ),
         const SizedBox(height: 10),
+        ClayButton(
+          label: 'Koreksi modal laci',
+          icon: LucideIcons.pencil,
+          color: MoodaTheme.bg,
+          textColor: MoodaTheme.primary,
+          height: 42,
+          onPressed: _busy ? null : _correctModal,
+        ),
+        const SizedBox(height: 10),
         const Text(
           'Shift tidak bisa ditutup bila masih ada pesanan belum lunas atau belum selesai.',
           textAlign: TextAlign.center,
@@ -307,8 +318,86 @@ class _ShiftScreenState extends State<ShiftScreen> {
     );
   }
 
+  /// Koreksi modal shift berjalan (butuh izin & alasan, tercatat di log).
+  Future<void> _correctModal() async {
+    final id = (_shift?['id'] as num?)?.toInt();
+    if (id == null) return;
+    final cash = TextEditingController(
+        text: RupiahInputFormatter.group('${_num(_shift, 'starting_cash').toInt()}'));
+    final reason = TextEditingController();
+    final ok = await showClayFormDialog(
+      context: context,
+      title: 'Koreksi modal laci',
+      fields: [
+        TextField(
+          controller: cash,
+          keyboardType: TextInputType.number,
+          inputFormatters: const [RupiahInputFormatter()],
+          decoration: const InputDecoration(labelText: 'Modal yang benar (Rp)'),
+        ),
+        TextField(
+          controller: reason,
+          decoration: const InputDecoration(labelText: 'Alasan koreksi'),
+        ),
+      ],
+    );
+    if (ok != true || !mounted) return;
+    await runAction(
+      context,
+      () => AdminService.updateModal(id, RupiahInputFormatter.digits(cash.text), reason.text.trim()),
+      reload: _load,
+      success: 'Modal laci diperbarui.',
+    );
+  }
+
+  /// Buka kembali shift yang ditutup hari ini (salah tutup).
+  Future<void> _reopen(Map<String, dynamic> s) async {
+    final reason = TextEditingController();
+    final ok = await showClayFormDialog(
+      context: context,
+      title: 'Buka kembali shift?',
+      subtitle: 'Hanya shift yang ditutup hari ini.',
+      confirmLabel: 'Buka kembali',
+      fields: [
+        TextField(
+          controller: reason,
+          decoration: const InputDecoration(labelText: 'Alasan (min. 4 huruf)'),
+        ),
+      ],
+    );
+    if (ok != true || !mounted) return;
+    await runAction(
+      context,
+      () => AdminService.reopenShift((s['id'] as num).toInt(), reason.text.trim()),
+      reload: _load,
+      success: 'Shift dibuka kembali.',
+    );
+  }
+
   Future<void> _showDetail(Map<String, dynamic> s) async {
+    final end = DateTime.tryParse('${s['end_time']}')?.toLocal();
+    final now = DateTime.now();
+    final closedToday = _shift == null &&
+        end != null &&
+        end.year == now.year &&
+        end.month == now.month &&
+        end.day == now.day;
+
     await showClayDialog<void>(
+      actions: [
+        if (closedToday)
+          Builder(
+            builder: (ctx) => ClayButton(
+              label: 'Buka kembali shift',
+              icon: LucideIcons.rotateCcw,
+              height: 44,
+              onPressed: () {
+                Navigator.of(ctx).pop();
+                _reopen(s);
+              },
+            ),
+          ),
+      ],
       context: context,
       title: 'Rincian shift',
       subtitle: '${s['kasir'] ?? '-'} · ${_fmtTime(s['start_time'])}',

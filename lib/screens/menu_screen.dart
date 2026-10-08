@@ -6,7 +6,9 @@ import '../core/format.dart';
 import '../core/theme.dart';
 import '../services/fnb_service.dart';
 import '../widgets/clay.dart';
+import 'master_forms.dart';
 import '../widgets/module_scaffold.dart';
+import '../widgets/safe_sheet.dart';
 import '../widgets/paging.dart';
 
 /// Daftar menu; ketuk untuk melihat resep + estimasi HPP/margin dari server.
@@ -84,8 +86,9 @@ class _MenuScreenState extends State<MenuScreen> {
       showModalBottomSheet(
         context: context,
         isScrollControlled: true,
+        useSafeArea: true,
         backgroundColor: Colors.transparent,
-        builder: (_) => _recipeSheet(r),
+        builder: (_) => SafeSheet(child: _recipeSheet(r)),
       );
     } catch (e) {
       if (!mounted) return;
@@ -99,6 +102,16 @@ class _MenuScreenState extends State<MenuScreen> {
     return ModuleScaffold(
       title: 'Menu & Resep',
       onRefresh: _load,
+      actions: [
+        ClayTappable(
+          onTap: () async {
+            if (await showMenuForm(context)) await _load();
+          },
+          radius: 100,
+          padding: const EdgeInsets.all(10),
+          child: const Icon(LucideIcons.plus, size: 18, color: MoodaTheme.ink),
+        ),
+      ],
       child: (_loading || _error != null || _menus.isEmpty)
           ? ModuleState(
               loading: _loading,
@@ -135,7 +148,8 @@ class _MenuScreenState extends State<MenuScreen> {
                 final available = m['available'] == true;
 
                 return ClayTappable(
-                  onTap: () => _openRecipe(m),
+                  onTap: () => showMenuActions(context, m,
+                      reload: _load, openRecipe: () => _openRecipe(m)),
                   padding: const EdgeInsets.all(14),
                   child: Row(
                     children: [
@@ -167,7 +181,7 @@ class _MenuScreenState extends State<MenuScreen> {
                           ],
                         ),
                       ),
-                      const Icon(LucideIcons.chevronRight, color: MoodaTheme.muted),
+                      const Icon(LucideIcons.ellipsisVertical, size: 18, color: MoodaTheme.muted),
                     ],
                   ),
                 );

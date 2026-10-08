@@ -6,7 +6,9 @@ import '../core/format.dart';
 import '../core/theme.dart';
 import '../services/fnb_service.dart';
 import '../widgets/clay.dart';
+import 'master_forms.dart';
 import '../widgets/module_scaffold.dart';
+import '../widgets/safe_sheet.dart';
 
 /// Bahan & stok: daftar (stok = jumlah sisa semua lot), kartu stok per bahan,
 /// serta pencatatan stok masuk/keluar.
@@ -51,8 +53,9 @@ class _StokScreenState extends State<StokScreen> {
       showModalBottomSheet(
         context: context,
         isScrollControlled: true,
+        useSafeArea: true,
         backgroundColor: Colors.transparent,
-        builder: (_) => _cardSheet(card),
+        builder: (_) => SafeSheet(child: _cardSheet(card)),
       );
     } catch (e) {
       if (!mounted) return;
@@ -142,13 +145,33 @@ class _StokScreenState extends State<StokScreen> {
       onRefresh: _load,
       actions: [
         ClayTappable(
+          onTap: () async {
+            final done = await Navigator.of(context).push<bool>(
+                MaterialPageRoute(builder: (_) => const OpnameScreen()));
+            if (done == true) await _load();
+          },
+          radius: 100,
+          padding: const EdgeInsets.all(10),
+          child: const Icon(LucideIcons.clipboardCheck, size: 18, color: MoodaTheme.ink),
+        ),
+        const SizedBox(width: 8),
+        ClayTappable(
+          onTap: () async {
+            if (await showIngredientForm(context)) await _load();
+          },
+          radius: 100,
+          padding: const EdgeInsets.all(10),
+          child: const Icon(LucideIcons.plus, size: 18, color: MoodaTheme.ink),
+        ),
+        const SizedBox(width: 8),
+        ClayTappable(
           onTap: () {
             setState(() => _onlyLow = !_onlyLow);
             _load();
           },
           radius: 100,
           gradient: _onlyLow ? MoodaTheme.clayPrimary : null,
-          padding: const EdgeInsets.all(13),
+          padding: const EdgeInsets.all(10),
           child: Icon(
             LucideIcons.triangleAlert,
             size: 20,
@@ -174,7 +197,8 @@ class _StokScreenState extends State<StokScreen> {
                 final low = it['low'] == true;
 
                 return ClayTappable(
-                  onTap: () => _openCard(it),
+                  onTap: () => showIngredientActions(context, it,
+                      reload: _load, openCard: () => _openCard(it)),
                   padding: const EdgeInsets.all(14),
                   child: Row(
                     children: [
